@@ -27,20 +27,14 @@ pipeline {
 
         stage('Deploy - DEV') {
             when {
-                branch 'dev'
+                expression { return env.BRANCH_NAME == 'dev' }
             }
             steps {
                 echo "Deploying to DEV on port ${PORT_DEV}..."
                 sh """
-                    # Stop existing process if running
                     pm2 stop ${APP_NAME_DEV} || true
                     pm2 delete ${APP_NAME_DEV} || true
-
-                    # Serve the build folder on port 3001
-                    pm2 start serve \
-                        --name ${APP_NAME_DEV} \
-                        -- -s ${BUILD_DIR} -l ${PORT_DEV}
-
+                    pm2 start serve --name ${APP_NAME_DEV} -- -s ${BUILD_DIR} -l ${PORT_DEV}
                     pm2 save
                 """
             }
@@ -48,18 +42,14 @@ pipeline {
 
         stage('Deploy - PROD') {
             when {
-                branch 'prod'
+                expression { return env.BRANCH_NAME == 'prod' }
             }
             steps {
                 echo "Deploying to PROD on port ${PORT_PROD}..."
                 sh """
                     pm2 stop ${APP_NAME_PROD} || true
                     pm2 delete ${APP_NAME_PROD} || true
-
-                    pm2 start serve \
-                        --name ${APP_NAME_PROD} \
-                        -- -s ${BUILD_DIR} -l ${PORT_PROD}
-
+                    pm2 start serve --name ${APP_NAME_PROD} -- -s ${BUILD_DIR} -l ${PORT_PROD}
                     pm2 save
                 """
             }
@@ -68,10 +58,10 @@ pipeline {
 
     post {
         success {
-            echo "✅ Deployment successful on branch: ${env.BRANCH_NAME}"
+            echo "✅ Deployed branch: ${env.BRANCH_NAME}"
         }
         failure {
-            echo "❌ Pipeline failed on branch: ${env.BRANCH_NAME}"
+            echo "❌ Failed on branch: ${env.BRANCH_NAME}"
         }
     }
 }
