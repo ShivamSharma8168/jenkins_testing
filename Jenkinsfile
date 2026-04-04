@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        nodejs 'Node18'   // must match name set in Jenkins > Tools > NodeJS
-    }
-
     environment {
         APP_NAME_DEV  = 'react-app-dev'
         APP_NAME_PROD = 'react-app-prod'
